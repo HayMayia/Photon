@@ -669,77 +669,77 @@
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 78,
+        "line": 81,
         "text": ".connectTimeout(10, TimeUnit.SECONDS)"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 79,
+        "line": 82,
         "text": ".readTimeout(20, TimeUnit.SECONDS)"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 80,
+        "line": 83,
         "text": ".callTimeout(35, TimeUnit.SECONDS)"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 82,
+        "line": 85,
         "text": "val artworkHttp: OkHttpClient = http.newBuilder().callTimeout(15, TimeUnit.SECONDS).build()"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 94,
+        "line": 100,
         "text": "suspend fun search(query: String, next: Page? = null): VideoPage = withContext(Dispatchers.IO) {"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 108,
+        "line": 114,
         "text": ".cookieJar(okhttp3.CookieJar.NO_COOKIES).callTimeout(6, TimeUnit.SECONDS).build() }"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 109,
+        "line": 115,
         "text": "suspend fun presentation(video: Video): Video? = withContext(Dispatchers.IO) {"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 115,
+        "line": 121,
         "text": "presentationHttp.newCall(okhttp3.Request.Builder().url(\"https://www.youtube.com/shorts/${video.id}?hl=en\").build()).execute().use { response ->"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 127,
+        "line": 133,
         "text": "suspend fun details(id: String): VideoDetails = withContext(Dispatchers.IO) {"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 182,
+        "line": 197,
         "text": "suspend fun channelArtwork(id: String): String = withContext(Dispatchers.IO) {"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 191,
+        "line": 206,
         "text": "suspend fun channel(url: String, next: Page? = null, shorts: Boolean = false): CollectionPage = withContext(Dispatchers.IO) {"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 207,
+        "line": 222,
         "text": "suspend fun playlist(url: String, next: Page? = null): CollectionPage = withContext(Dispatchers.IO) {"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 218,
+        "line": 233,
         "text": "suspend fun comments(video: Video, next: Page? = null): CommentPage = withContext(Dispatchers.IO) {"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 229,
+        "line": 244,
         "text": "suspend fun recommendations(library: PhotonLibrary): List<Video> = withContext(Dispatchers.IO) {"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/VideoRepository.kt",
-        "line": 289,
+        "line": 304,
         "text": "fun startPositionMs(text: String): Long? {"
       },
       {
@@ -1556,7 +1556,9 @@
       "old-photon/src/main/java/com/prism/music/photon/AccountPanels.kt",
       "old-photon/src/main/java/com/prism/music/photon/CaptionSelection.kt",
       "old-photon/src/main/java/com/prism/music/photon/CommunityScreens.kt",
+      "old-photon/src/main/java/com/prism/music/photon/ExtractionAccount.kt",
       "old-photon/src/main/java/com/prism/music/photon/ExtractionRequests.kt",
+      "old-photon/src/main/java/com/prism/music/photon/FocusModePanel.kt",
       "old-photon/src/main/java/com/prism/music/photon/HomeFeedRows.kt",
       "old-photon/src/main/java/com/prism/music/photon/HomeRecommendationRow.kt",
       "old-photon/src/main/java/com/prism/music/photon/LikedMusicCache.kt",
@@ -2616,22 +2618,22 @@
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/PhotonHome.kt",
-        "line": 136,
+        "line": 144,
         "text": "} else LazyColumn(Modifier.weight(1f), state = list,"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/PhotonHome.kt",
-        "line": 151,
+        "line": 159,
         "text": "LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/PhotonHome.kt",
-        "line": 155,
+        "line": 163,
         "text": "items(playlists, key = { it.id }) { entry ->"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/PhotonHome.kt",
-        "line": 173,
+        "line": 181,
         "text": "items(rows, key = { it.key }) { row -> HomeRecommendationRow(row, open) }"
       },
       {
@@ -2651,7 +2653,7 @@
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/PhotonStore.kt",
-        "line": 67,
+        "line": 68,
         "text": "json.decodeFromString<PhotonLibrary>(preferences.getString(\"library\", \"{}\")!!)"
       },
       {
@@ -6158,17 +6160,17 @@
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/PhotonStore.kt",
-        "line": 38,
+        "line": 39,
         "text": "val subscriptions: List<Channel> = emptyList(),"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/PhotonStore.kt",
-        "line": 67,
+        "line": 68,
         "text": "json.decodeFromString<PhotonLibrary>(preferences.getString(\"library\", \"{}\")!!)"
       },
       {
         "file": "old-photon/src/main/java/com/prism/music/photon/PhotonStore.kt",
-        "line": 88,
+        "line": 89,
         "text": "library.copy(subscriptions = if (library.subscriptions.any { it.url == channel.url }) library.subscriptions.filterNot { it.url == channel.url } else library.subscriptions + channel)"
       },
       {

@@ -93,7 +93,8 @@ private fun ActualYouTubeHome(model: PhotonViewModel, open: (Video) -> Unit, set
     LaunchedEffect(library.youtubeSessionRevision, library.youtubeSessionReady, library.youtubeHome) { model.loadHomePlaylists() }
     val list = rememberLazyListState()
     val rows = rememberHomeFeedRows(feed.page?.videos.orEmpty(), model, list)
-    LaunchedEffect(feed.page?.continuation, feed.page?.videos?.size, feed.loadingMore, feed.autoMore, feed.error) {
+    LaunchedEffect(library.focusMode, feed.page?.continuation, feed.page?.videos?.size, feed.loadingMore, feed.autoMore, feed.error) {
+        if (library.focusMode) return@LaunchedEffect
         if (feed.page?.continuation == null || feed.loadingMore || !feed.autoMore || feed.error != null || feed.page?.videos.isNullOrEmpty()) return@LaunchedEffect
         snapshotFlow { (list.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: -1) >= list.layoutInfo.totalItemsCount - 5 }
             .distinctUntilChanged().collect { nearEnd -> if (nearEnd) model.moreYouTubeHome() }
@@ -128,7 +129,14 @@ private fun ActualYouTubeHome(model: PhotonViewModel, open: (Video) -> Unit, set
                 }
             }
         }
-        if (music) {
+        FocusModePanel(library.focusMode, { enabled -> model.playerOptions { it.copy(focusMode = enabled) } },
+            search = search, subscriptions = subscriptions, saved = saved)
+        if (library.focusMode) {
+            Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text("Your time. Your choice.", style = MaterialTheme.typography.headlineMedium)
+                Text("Recommendations and Shorts are hidden. Open a subscription, search deliberately, or continue from your saved library.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        } else if (music) {
             // Reuse the verified native Music shelf, cache, filters, mutations and playlist queue.
             // No Firebase account, fabricated "Your Mix", or search-based recommendations.
             AccountLibraryScreen(model, library.youtubeSessionRevision, library.youtubeSessionReady, open,

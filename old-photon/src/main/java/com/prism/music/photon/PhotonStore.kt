@@ -27,6 +27,7 @@ data class PhotonLibrary(
     val history: List<Video> = emptyList(),
     val downloads: List<SavedDownload> = emptyList(),
     val dark: Boolean = true,
+    val focusMode: Boolean = false,
     val liquidGlass: Boolean = true,
     val performanceMode: Boolean = false,
     val playlistShortcutId: String = "",

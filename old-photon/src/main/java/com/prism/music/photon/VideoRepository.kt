@@ -70,7 +70,10 @@ data class VideoDetails(
 data class VideoPage(val videos: List<Video>, val next: Page?, val query: String)
 
 /** The ordinary YouTube service, not YouTube Music. No API key or Photon server. */
-class VideoRepository {
+class VideoRepository(
+    private val extractionSession: suspend () -> YouTubeWebSession? = { null },
+    private val sessionValid: (YouTubeWebSession) -> Boolean = { false },
+) {
     private val detailsCache = ExpiringVideoCache<VideoDetails>(16, 120_000)
     private val detailLocks = Array(64) { Mutex() }
     fun invalidateDetails(id: String) { detailsCache.remove(id) }
@@ -86,9 +89,12 @@ class VideoRepository {
         .addInterceptor(YouTubeStreamInterceptor(mediaHttp))
         .build()
 
+    private val extractionHttp = http.newBuilder().addNetworkInterceptor(ExtractionAccount.Headers()).build()
+    private var cacheRevision: Long? = null
+
     init {
         val country = Locale.getDefault().country.ifBlank { "IN" }
-        NewPipe.init(NewPipeDownloader(http, ProjectionMetadata::observe, ExtractionRequests::track), Localization("en", country), ContentCountry(country))
+        NewPipe.init(NewPipeDownloader(extractionHttp, ProjectionMetadata::observe, ExtractionRequests::track), Localization("en", country), ContentCountry(country))
     }
 
     suspend fun search(query: String, next: Page? = null): VideoPage = withContext(Dispatchers.IO) {
@@ -126,10 +132,19 @@ class VideoRepository {
 
     suspend fun details(id: String): VideoDetails = withContext(Dispatchers.IO) {
         require(Regex("[A-Za-z0-9_-]{11}").matches(id)) { "Invalid YouTube video link" }
+        val session = extractionSession()
+        synchronized(detailsCache) {
+            if (cacheRevision != session?.revision) { detailsCache.clear(); cacheRevision = session?.revision }
+        }
         detailLocks[(id.hashCode() and Int.MAX_VALUE) % detailLocks.size].withLock {
         detailsCache.get(id)?.let { PhotonDiagnostics.event("Stream details cache hit"); return@withLock it }
         val started = android.os.SystemClock.elapsedRealtime()
-        val info = ExtractionRequests.run { StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id") }
+        val info = ExtractionRequests.run {
+            ExtractionAccount.run(session, { session == null || sessionValid(session) }) {
+                StreamInfo.getInfo(ServiceList.YouTube, "https://www.youtube.com/watch?v=$id")
+            }
+        }
+        check(session == null || sessionValid(session)) { "YouTube account changed during playback lookup. Retry this video." }
         val live = info.streamType == StreamType.LIVE_STREAM || info.streamType == StreamType.AUDIO_LIVE_STREAM
         val compatibleAudio = info.audioStreams.filter {
             it.isUrl && it.deliveryMethod == DeliveryMethod.PROGRESSIVE_HTTP && it.format?.mimeType in setOf("audio/mp4", "audio/webm", "audio/ogg", "audio/ac3", "audio/eac3")

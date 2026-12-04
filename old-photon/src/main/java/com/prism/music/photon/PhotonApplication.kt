@@ -38,7 +38,11 @@ class PhotonApplication : Application(), coil3.SingletonImageLoader.Factory {
         })
         IconStyle.load(this)
         AppFonts.init(this)
-        videos = VideoRepository()
+        videos = VideoRepository(extractionSession = {
+            if (library.state.value.let { it.youtubeHome && it.youtubeSessionReady }) youtubeHistory.session() else null
+        }, sessionValid = { captured -> library.state.value.let {
+            it.youtubeHome && it.youtubeSessionReady && it.youtubeSessionRevision == captured.revision && it.youtubeWebUser == captured.account
+        } })
         if (library.state.value.downloads.isNotEmpty()) OfflineArtwork.schedule(this, library.state.value.wifiOnly)
     }
 }

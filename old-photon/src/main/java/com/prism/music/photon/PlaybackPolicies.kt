@@ -15,6 +15,7 @@ internal class ExpiringVideoCache<T>(private val capacity: Int, private val ttlM
         entries[id] = Entry(value, clock())
         while (entries.size > capacity) entries.remove(entries.keys.first())
     }
+    @Synchronized fun clear() { entries.clear() }
     @Synchronized fun remove(id: String) { entries.remove(id) }
 }
 
